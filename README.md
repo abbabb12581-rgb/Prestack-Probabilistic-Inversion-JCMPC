@@ -83,7 +83,15 @@ The synthetic experiment uses zero-based training pseudo-well indices 89, 179, 3
 
 ### Preparation from raw Marmousi2 models
 
-The original SEG-Y models are not included. Obtain them from the Allied Geophysical Laboratories Marmousi2 distribution and place the following files, or their `.gz` versions, in a local directory:
+The original SEG-Y models are not included. Download them from the [Allied Geophysical Laboratories (AGL), University of Houston, Marmousi2 download page](https://www.agl.uh.edu/downloads/downloads.htm):
+
+| Elastic parameter | Direct download (gzip-compressed SEG-Y) | Filename after decompression |
+|---|---|---|
+| P-wave velocity | [vp_marmousi-ii.segy.gz](https://www.agl.uh.edu/downloads/vp_marmousi-ii.segy.gz) | `vp_marmousi-ii.segy` |
+| S-wave velocity | [vs_marmousi-ii.segy.gz](https://www.agl.uh.edu/downloads/vs_marmousi-ii.segy.gz) | `vs_marmousi-ii.segy` |
+| Density | [density_marmousi-ii.segy.gz](https://www.agl.uh.edu/downloads/density_marmousi-ii.segy.gz) | `density_marmousi-ii.segy` |
+
+Place all three downloaded `.segy.gz` files in `raw_models/`; the preparation script can decompress them automatically. Alternatively, decompress them first and place the following `.segy` files in the same directory:
 
 ```text
 vp_marmousi-ii.segy
