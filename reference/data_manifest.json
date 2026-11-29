@@ -1,6 +1,6 @@
 {
   "marmousi2_crop_stack4d_35hz.mat": {
-    "sha256": "8775197087a74ce617e053648f5ebaee05b115358b8dd9286bb321e66d83adb9",
+    "sha256": "5f75dba16133a53c3da3ae4cd433e6b341620ab774c666190fbea8118ba0f3ec",
     "bytes": 9031880,
     "variables": [
       [
@@ -13,10 +13,12 @@
         ],
         "single"
       ]
-    ]
+    ],
+    "archived_file_sha256": "8775197087a74ce617e053648f5ebaee05b115358b8dd9286bb321e66d83adb9",
+    "archive_equivalence": "Exact byte equality after the 128-byte MATLAB header; numerical payload unchanged."
   },
   "marmousi2_crop_mod4d.mat": {
-    "sha256": "c62934a22036662d57507e5389fa3d77adacf8f800f5146e69cd3718c07ca58c",
+    "sha256": "6ff125fa5d74d0e84cd281e3a7c75363a9967cecef312c4a762f5cba949535ee",
     "bytes": 9031872,
     "variables": [
       [
@@ -29,10 +31,12 @@
         ],
         "single"
       ]
-    ]
+    ],
+    "archived_file_sha256": "c62934a22036662d57507e5389fa3d77adacf8f800f5146e69cd3718c07ca58c",
+    "archive_equivalence": "Exact byte equality after the 128-byte MATLAB header; numerical payload unchanged."
   },
   "marmousi2_crop_aux.mat": {
-    "sha256": "be84878726d2901a881c839886d1281452dfaa423c3f85b4eb70b9f1b3201e64",
+    "sha256": "ae0549bfe4ca171160eca9422b33f858d65e34e3e6f8ccc8b127e55da93ae861",
     "bytes": 22236944,
     "variables": [
       [
@@ -172,6 +176,8 @@
         ],
         "single"
       ]
-    ]
+    ],
+    "archived_file_sha256": "be84878726d2901a881c839886d1281452dfaa423c3f85b4eb70b9f1b3201e64",
+    "archive_equivalence": "Exact byte equality after the 128-byte MATLAB header; numerical payload unchanged."
   }
 }

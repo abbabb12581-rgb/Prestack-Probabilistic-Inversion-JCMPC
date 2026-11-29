@@ -128,12 +128,16 @@
     "sha256": "f582d20fd5097574c59fdfcd7a03f0ca578c1840deead970a29347acbd97b987"
   },
   "README.md": {
-    "bytes": 9929,
-    "sha256": "1f2d2470f5e5f12c11a1bda4aae80fba634750ed58c6404b582a8edc82e3fee5"
+    "bytes": 10208,
+    "sha256": "87bcd1ea1fa295d889221e73e471931e0cb7475d016de15c82412d86238ac9ca"
   },
-  "reference/data_manifest.json": {
+  "reference/archived_data_manifest.json": {
     "bytes": 2686,
     "sha256": "b57134ab76a00c90ba5a74b1c388c4dadaa54efcd15bbc736fba1701538fa7ed"
+  },
+  "reference/data_manifest.json": {
+    "bytes": 3321,
+    "sha256": "c677d0f375c2a4268ad263977c1645595fec9e6214944fa51a716c212224a8e6"
   },
   "reference/effective_run_config.json": {
     "bytes": 2387,

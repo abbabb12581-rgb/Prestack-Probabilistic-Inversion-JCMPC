@@ -106,3 +106,5 @@ Original checkpoint bytes, archived results, scientific configuration, split and
 This repository retains processed inputs in `model data/data_crop/`. The commands above use this existing directory; when generating new inputs in `data/generated`, change `--data-dir` accordingly. File paths containing spaces must be quoted.
 
 `figure/fig0.png` preserves the original repository figure. `figure/fig1` through `fig9` are the supplied manuscript figures in available original formats. Other old figures have been removed from the current tree. See `reference/figure_manifest.json` for exact hashes. Reference illustrations are separate from new execution outputs.
+
+The repository MAT files differ from the archived reference files only in the 128-byte MATLAB header; numerical payloads are byte-identical. Current file hashes are in `reference/data_manifest.json`; original file identities remain in `reference/archived_data_manifest.json`.
