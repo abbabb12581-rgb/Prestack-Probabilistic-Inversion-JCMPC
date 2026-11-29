@@ -1,0 +1,115 @@
+{
+  "files": [
+    {
+      "figure": "fig0",
+      "file": "figure/fig0.png",
+      "sha256": "725b5e996710f402d94625d04b15f867dbf72de3c15905d1b4efc13d782a36e9",
+      "source": "Original repository fig_1.png, renamed without changing bytes"
+    },
+    {
+      "figure": "fig1",
+      "file": "figure/fig1.pdf",
+      "sha256": "8eaa96796fc5e086c72cd138a1824c03c35c6089d8c320578b35339257877fb5",
+      "bytes": 484520,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig1",
+      "file": "figure/fig1.png",
+      "sha256": "79180cf281ebca28fe479e08990301c2667a0e15b68181a7da60ee321d36b56d",
+      "bytes": 1835567,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig2",
+      "file": "figure/fig2.pdf",
+      "sha256": "e9686385ba4226cc1d48c0918a42106fda1910f39f83faf1c85906f4ebeb3fcc",
+      "bytes": 329319,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig3",
+      "file": "figure/fig3.jpg",
+      "sha256": "d143a8fe5b8ea889182f07ca8f0b6d9e07e5786389b0e33a9f4213740ff4a721",
+      "bytes": 174356,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig4",
+      "file": "figure/fig4.pdf",
+      "sha256": "7bae9146be9a544f7117f6346bf3f57ab3036ff4bd1aedbd5de1a8641b4c8d38",
+      "bytes": 4406021,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig4",
+      "file": "figure/fig4.png",
+      "sha256": "cce8b58999f394ef993b3871eb0589c7e626a53bf0b257ea6945e0632428b0db",
+      "bytes": 3821077,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig5",
+      "file": "figure/fig5.pdf",
+      "sha256": "26564358bd92409fb5f03d430eff7bb64de6b8982706b2b3e583d084b18225c0",
+      "bytes": 7339780,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig5",
+      "file": "figure/fig5.png",
+      "sha256": "ecd6c3c4179185a2c1036341133edc984b6c2276cf4c23f3741f22dc092b5766",
+      "bytes": 8939514,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig6",
+      "file": "figure/fig6.pdf",
+      "sha256": "b55018041f4b96d4d21d88644b593ec07b1cd694aecbf76269cff0c603cce886",
+      "bytes": 11079717,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig6",
+      "file": "figure/fig6.png",
+      "sha256": "68ee820f24db28c1098e722b56d705f5362c36c08ff30018b6033001a177eb9b",
+      "bytes": 6161370,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig7",
+      "file": "figure/fig7.pdf",
+      "sha256": "d19cd585a377b48860674fee0b9c1215fb1c86075d910e3c68f9115afd8f397c",
+      "bytes": 54986,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig7",
+      "file": "figure/fig7.png",
+      "sha256": "50722080234e1ebce571741a47ff93379f77bec269b5418510fe74cb1a4158cf",
+      "bytes": 347578,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig8",
+      "file": "figure/fig8.pdf",
+      "sha256": "0ed4e4e78d00532f53e8c8fa594e4687a4dea56947827ad92e5adcf86672a64c",
+      "bytes": 41174,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig8",
+      "file": "figure/fig8.png",
+      "sha256": "6111e2e232a61d7f50791384883661dd02df829f8320ca5ae9b41a2c31669eb4",
+      "bytes": 97300,
+      "source": "Author-supplied manuscript figure"
+    },
+    {
+      "figure": "fig9",
+      "file": "figure/fig9.png",
+      "sha256": "7d7fda4c33dc3219d43b77003974d1156cf64a72aeb91cba21a6ea65dc239682",
+      "bytes": 710679,
+      "source": "Author-supplied manuscript figure"
+    }
+  ]
+}

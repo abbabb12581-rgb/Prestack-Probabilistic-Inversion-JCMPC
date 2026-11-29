@@ -1,0 +1,20 @@
+{
+  "original_source_sha256": "e86bd53cc978c2c123baa8bdcfd2a5d6b03112d8fc53233628f826bcfc3d9741",
+  "model_computation_sha256": "6fdf2e383e3a9bf1f978da28c52483665f97622b963493e77821d9221b4eb543",
+  "adaptations": [
+    "Removed embedded server main entry",
+    "Explicit data directory in independent evaluation",
+    "Trusted local checkpoint loading explicitly sets weights_only=False",
+    "Removed private field-coordinate defaults; require explicit coordinate mapping only when needed",
+    "Public main-model naming and dependency/workflow documentation"
+  ],
+  "no_training_performed": true,
+  "field_workflow_included": false,
+  "data_generator_original_sha256": "f8aae2b3ccdd0f7746126d41294057956d2378a4c0b07fde32b360419a5c5fa8",
+  "released_source_sha256": "4c69e6934d606da58f4d937ea5c7501bda91ba1907caafc7543a8a22af13ba18",
+  "field_workflow_overview_included": true,
+  "original_extracted_release_source_sha256": "47d89cf65eeb9f7a3876faaf8042753fcd328bfacfc2f20f5e2e8f21c1cf7a1c",
+  "revision_scientific_ast_equivalent": true,
+  "scientific_ast_comparison_scope": "Exact module AST after restoring only coordinate defaults/CLI help and removing the added coordinate-validation helpers/calls; unchanged computation statements.",
+  "original_release_zip_sha256": "ea10b9b7dca02950d251c65a0550bad1bd91f1f365b758e9b7d794c95ffa55e8"
+}

@@ -1,0 +1,15 @@
+{
+  "python": "3.12.7",
+  "packages": {
+    "torch": "2.9.0",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "matplotlib": "3.9.2",
+    "scikit-learn": "1.5.1",
+    "tqdm": "4.66.5",
+    "bayesian-torch": "0.5.0",
+    "pandas": "2.2.2",
+    "openpyxl": "3.1.5"
+  },
+  "scope": "CPU checkpoint restoration and two-position noise smoke; no fresh environment install and no full training."
+}

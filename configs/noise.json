@@ -1,0 +1,17 @@
+{
+  "snr_db": [
+    20,
+    15,
+    10
+  ],
+  "seeds": [
+    2068,
+    2069,
+    2070
+  ],
+  "mc": 4,
+  "batch": 32,
+  "heldout_line": 280,
+  "expected_epoch": 60,
+  "protocol": "Original per-window per-angle Gaussian noise; fixed trained network and training normalization; common random direction across SNR for each seed."
+}

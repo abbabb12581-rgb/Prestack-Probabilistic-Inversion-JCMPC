@@ -1,0 +1,4 @@
+# Optional corner plots and legacy calibration YAML export only.
+# Versions are not pinned because these auxiliary paths were not fully validated.
+corner
+PyYAML

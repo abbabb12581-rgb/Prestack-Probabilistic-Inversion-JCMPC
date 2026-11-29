@@ -1,0 +1,100 @@
+{
+  "environment": {
+    "python": "3.12.7",
+    "packages": {
+      "torch": "2.9.0",
+      "numpy": "1.26.4",
+      "scipy": "1.13.1",
+      "matplotlib": "3.9.2",
+      "scikit-learn": "1.5.1",
+      "tqdm": "4.66.5",
+      "bayesian-torch": "0.5.0",
+      "pandas": "2.2.2",
+      "openpyxl": "3.1.5"
+    },
+    "pytorch_cuda_runtime": null,
+    "cuda_available": false,
+    "gpu": null
+  },
+  "scan_findings": [],
+  "smoke_cases": 12,
+  "status": "PASS_WITH_LIMITED_SCOPE",
+  "checks": {
+    "scientific_ast_equivalence": true,
+    "unchanged_scientific_files": true,
+    "training_argv_unchanged": true,
+    "effective_argv_unchanged": true,
+    "checkpoint_bytes_unchanged": true,
+    "syntax": true,
+    "coordinate_mapping_tests": true,
+    "help_marmousi_test": true,
+    "help_marmousi_noise_test": true,
+    "help_marmousi2_crop": true,
+    "help_prepare_reference_run": true,
+    "help_frozen_evaluation": true,
+    "help_core": true,
+    "dependency_check": true,
+    "config_read": true,
+    "privacy_and_public_naming_scan": true,
+    "checkpoint_metadata_scan": true,
+    "original_prepare": true,
+    "original_noise_smoke": true,
+    "revised_prepare": true,
+    "revised_noise_smoke": true,
+    "smoke_arrays_bitwise_equal": true,
+    "smoke_metrics_equal": true,
+    "dependency_constraints_satisfied": true
+  },
+  "python_files_checked": 9,
+  "checkpoint_sha256": "8249c15389dc163343a71163983c7ff6e869b3c5fcc8c538221654d8dbc05f0e",
+  "full_training_performed": false,
+  "full_noise_experiment_performed": false,
+  "clean_environment_install_verified": false,
+  "field_workflow_included": false,
+  "field_workflow_overview_included": true,
+  "scope": "Release checks and two-position CPU frozen noise smoke only; no complete experiment replication.",
+  "dependency_constraints": {
+    "numpy": {
+      "installed": "1.26.4",
+      "requirement": "numpy>=1.24,<2",
+      "satisfies": true
+    },
+    "scipy": {
+      "installed": "1.13.1",
+      "requirement": "scipy>=1.10,<1.14",
+      "satisfies": true
+    },
+    "matplotlib": {
+      "installed": "3.9.2",
+      "requirement": "matplotlib>=3.7,<3.10",
+      "satisfies": true
+    },
+    "scikit-learn": {
+      "installed": "1.5.1",
+      "requirement": "scikit-learn>=1.3,<1.6",
+      "satisfies": true
+    },
+    "tqdm": {
+      "installed": "4.66.5",
+      "requirement": "tqdm>=4.65,<5",
+      "satisfies": true
+    },
+    "bayesian-torch": {
+      "installed": "0.5.0",
+      "requirement": "bayesian-torch>=0.5,<0.6",
+      "satisfies": true
+    },
+    "pandas": {
+      "installed": "2.2.2",
+      "requirement": "pandas>=2.0,<2.3",
+      "satisfies": true
+    },
+    "openpyxl": {
+      "installed": "3.1.5",
+      "requirement": "openpyxl>=3.1,<4",
+      "satisfies": true
+    }
+  },
+  "validation_date": "2026-11-29",
+  "original_zip_sha256": "ea10b9b7dca02950d251c65a0550bad1bd91f1f365b758e9b7d794c95ffa55e8"
+}

@@ -1,0 +1,50 @@
+{
+  "source_sha256": "e86bd53cc978c2c123baa8bdcfd2a5d6b03112d8fc53233628f826bcfc3d9741",
+  "checkpoint_sha256": "8249c15389dc163343a71163983c7ff6e869b3c5fcc8c538221654d8dbc05f0e",
+  "checkpoint_epoch": 60,
+  "grid": [
+    560,
+    1224,
+    3
+  ],
+  "time_sample_range": [
+    60,
+    1283
+  ],
+  "metrics": {
+    "Vp": {
+      "RMSE": 138.7997283935547,
+      "MAE": 81.35250091552734,
+      "R2": 0.8913992866873741,
+      "r": 0.9471798296877622,
+      "min": 1485.072509765625,
+      "max": 3594.427001953125
+    },
+    "Vs": {
+      "RMSE": 111.49832153320312,
+      "MAE": 68.15766906738281,
+      "R2": 0.882503092288971,
+      "r": 0.941731571004668,
+      "min": 257.85626220703125,
+      "max": 1982.512451171875
+    },
+    "density": {
+      "RMSE": 0.039766937494277954,
+      "MAE": 0.024133164435625076,
+      "R2": 0.8707693517208099,
+      "r": 0.9388406692564604,
+      "min": 1.941737413406372,
+      "max": 2.4794859886169434
+    }
+  },
+  "training_wells": [
+    89,
+    179,
+    380,
+    470
+  ],
+  "heldout_well": 280,
+  "weight_samples": 80,
+  "student_t_samples_per_weight": 16,
+  "note": "Full-section scores include training traces; they are not PW3-only scores."
+}

@@ -1,0 +1,66 @@
+{
+  "best_val_mse": null,
+  "best_val_r2": null,
+  "best_epoch": 60,
+  "final_epoch": 60,
+  "angles_idx": [
+    0,
+    1,
+    2
+  ],
+  "props_idx": [
+    0,
+    1,
+    2
+  ],
+  "win": 121,
+  "model": {
+    "hidden": 256,
+    "layers": 12,
+    "bayes": "reparam"
+  },
+  "physics": {
+    "weight": 0.04,
+    "config": {
+      "learnable": true,
+      "type": "aki_richards_adjacent_interface_ricker",
+      "angle_degrees": [
+        5.0,
+        15.0,
+        25.0
+      ],
+      "dominant_freq_hz": 35.0,
+      "wavelet_len_samples": 81,
+      "dt_seconds": 0.001,
+      "smooth_sigma_samples": 3.0
+    }
+  },
+  "uncertainty": {
+    "head": "softmax_gated_candidate_mean_fusion",
+    "likelihood": "single_joint_multivariate_student_t",
+    "scale_matrix": "full_3x3_cholesky_scale_matrix",
+    "covariance": "nu_over_nu_minus_2_times_scale_matrix_for_nu_gt_2",
+    "mean_fusion": "softmax_gated_candidate_means_not_mixture_density",
+    "calibration": {
+      "weight_samples": 16,
+      "student_t_samples_per_weight": 128,
+      "metrics": [
+        "PICP",
+        "MPIW",
+        "joint_NLL_normalized",
+        "joint_NLL_physical_units",
+        "CRPS",
+        "reliability_diagram"
+      ]
+    }
+  },
+  "blind_test_protocol": {
+    "enabled": true,
+    "holdout_location": [
+      280,
+      0
+    ],
+    "training_supervised_well_locations": 4,
+    "pw3_labels_unlocked_after_training": false
+  }
+}

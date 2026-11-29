@@ -1,0 +1,55 @@
+{
+  "scope": "CPU two-position smoke, not paper metrics",
+  "cases": {
+    "seed_2068/10/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2068/15/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2068/20/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2068/clean/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2069/10/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2069/15/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2069/20/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2069/clean/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2070/10/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2070/15/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2070/20/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    },
+    "seed_2070/clean/curves.npz": {
+      "array_values_bitwise_equal": true,
+      "positions": 2
+    }
+  },
+  "metrics_csv_equal": true,
+  "checkpoint_sha256": "8249c15389dc163343a71163983c7ff6e869b3c5fcc8c538221654d8dbc05f0e"
+}

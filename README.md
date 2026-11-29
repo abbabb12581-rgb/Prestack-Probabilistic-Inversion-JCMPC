@@ -1,238 +1,108 @@
-## Prestack-Probabilistic-Inversion-JCMPC
+# Marmousi2 synthetic elastic inversion: main model
 
-Code implementation for the paper "Joint-Covariance-Guided Prestack Probabilistic Inversion of Elastic Parameters with Physics Constraints". This repository contains the data-preparation scripts, prestack probabilistic inversion code, noise robustness testing code, processed Marmousi2 model data, and result figures for reproducing the tests presented in the paper.
+This independently runnable synthetic package includes Marmousi2 preparation, the main network, training, frozen evaluation and fixed-model noise testing. The main model combines spatial seismic features, a Bayesian prediction head, a multivariate Student-t predictive distribution with a Cholesky joint scale matrix, Aki–Richards modeling, low-frequency and lateral-continuity constraints. Scientific computations and the archived checkpoint are preserved.
 
-## Overview
+## Environment and dependencies
 
-This project aims to perform prestack multi-parameter probabilistic inversion of elastic parameters, including P-wave velocity ($V_p$), S-wave velocity ($V_s$), and density ($\rho$), from prestack seismic data. The proposed framework integrates joint covariance modeling and physics constraints to improve inversion accuracy, profile continuity, and uncertainty characterization.
-
-<p align="center">
-  <img src="figure/fig_11.png" alt="Workflow of the proposed prestack probabilistic inversion framework" width="900">
-</p>
-
-The code provides an example workflow based on the Marmousi2 model, including model cropping, prestack synthetic seismic-data generation, probabilistic inversion, prediction-result visualization, residual analysis, and noise robustness evaluation.
-
-## Repository Structure
-
-```text
-Prestack-Probabilistic-Inversion-JCMPC/
-│
-├── marmousi2_crop.py
-├── marmousi_test.py
-├── marmousi_noise_test.py
-├── README.md
-│
-├── figure/
-│   ├── fig_1.png
-│   ├── fig_2.png
-│   ├── ...
-│   └── fig_11.png
-│
-└── model data/
-    ├── data_crop/
-    │   ├── marmousi2_crop_aux.mat
-    │   ├── marmousi2_crop_mod4d.mat
-    │   └── marmousi2_crop_stack4d_35hz.mat
-    │
-    ├── vp_marmousi-ii.segy
-    ├── vs_marmousi-ii.segy
-    └── density_marmousi-ii.segy
-```
-
-## Code Description
-
-The main scripts are listed below.
-
-```text
-marmousi2_crop.py
-```
-
-This script is used to crop and prepare the Marmousi2 elastic-parameter models and generate the auxiliary model files required for our inversion method.
-
-```text
-marmousi_test.py
-```
-
-This script is used to perform the prestack multi-parameter probabilistic inversion on the Marmousi2 model and generate prediction results, residual maps, validation plots, and related output files.
-
-```text
-marmousi_noise_test.py
-```
-
-This script is used to conduct noise robustness tests under different signal-to-noise ratio conditions.
-
-## Data Description
-
-The folder `model data/data_crop/` contains the processed Marmousi2 data used by the scripts, including:
-
-```text
-marmousi2_crop_aux.mat
-marmousi2_crop_mod4d.mat
-marmousi2_crop_stack4d_35hz.mat
-```
-
-These files contain the cropped Marmousi2 elastic-parameter models, time-domain models, prestack synthetic seismic data, angle information, wavelet information, and related sampling parameters.
-
-The three large original SEG-Y files are:
-
-```text
-vp_marmousi-ii.segy
-vs_marmousi-ii.segy
-density_marmousi-ii.segy
-```
-
-The three large original Marmousi2 SEG-Y files are not included in this repository. Users can download these files from the Allied Geophysical Laboratories website:
-
-```text
-http://www.agl.uh.edu/downloads/downloads.htm
-```
-
-## Requirements
-
-The scripts in this study were conducted on a workstation equipped with dual Intel Xeon Platinum 8173M CPUs, with 56 physical cores and 112 logical threads, and an NVIDIA GeForce RTX 3090 GPU with 24 GB VRAM.
-
-The software environment used in this study was:
-
-```text
-Python 3.10
-PyTorch
-CUDA 12.2
-NVIDIA GPU driver 535.54.03
-NumPy
-SciPy
-Matplotlib
-scikit-learn
-h5py
-```
-
-An NVIDIA GPU is recommended for model training.
-
-## Installation
-
-Clone the repository:
+Archived records report Python 3.10.11, PyTorch 2.0.1 with CUDA runtime 11.7, NumPy 1.26.4, SciPy 1.11.4 and pandas 2.2.3. Not all historical versions were recorded. Requirements give compatibility ranges, not a validated historical lockfile. Installation recipes below use Python 3.10 and have not been tested in a fresh environment:
 
 ```bash
-git clone https://github.com/abbabb12581-rgb/Prestack-Probabilistic-Inversion-JCMPC.git
-cd Prestack-Probabilistic-Inversion-JCMPC
+conda create -n prestack python=3.10
+conda activate prestack
+# Choose ONE build:
+pip install torch==2.0.1 --index-url https://download.pytorch.org/whl/cpu
+# OR, with a compatible NVIDIA driver:
+pip install torch==2.0.1 --index-url https://download.pytorch.org/whl/cu117
+pip install -r requirements.txt
+python check_environment.py
+# Optional corner plots and legacy YAML export:
+pip install -r requirements-optional.txt
 ```
 
-Create a Python environment:
+PyTorch wheels include their CUDA runtime; this is distinct from the system CUDA Toolkit. A compatible NVIDIA driver is needed for GPU execution. Installing the Toolkit alone does not provide CUDA-enabled PyTorch. PyTorch remains separately managed. Record the actual installation using `pip freeze`.
+
+`bayesian-torch` is required; public entries reject missing Bayesian support and do not permit deterministic replacement. NumPy, SciPy, Matplotlib, scikit-learn and tqdm support core execution. Existing pandas/openpyxl requirements are retained for Excel-related functionality. `corner` is used only for auxiliary corner plotting; PyYAML is used only by the legacy YAML-export helper. Neither is needed for the core synthetic workflow. The included SEG-Y reader requires no external SEG-Y library. Optional dependency versions were not comprehensively validated and are not invented here.
+
+## Files and input format
+
+| Path | Purpose |
+|---|---|
+| marmousi2_crop.py | Raw Marmousi2 preparation and angle-stack generation |
+| marmousi_test.py | Main configuration training or frozen evaluation |
+| marmousi_noise_test.py | Fixed-model noise evaluation; no training |
+| src/model.py | Main network, losses and scientific computations |
+| src/frozen.py | Strict checkpoint, operator and normalization restoration |
+| configs/ | Main training and frozen noise configurations |
+| checkpoints/ | Original trusted checkpoint |
+| reference/ | Archived references, provenance and verification |
+| prepare_reference_run.py | Create the required frozen-run directory structure |
+
+Supply processed inputs in a user-selected directory:
+
+* `marmousi2_crop_stack4d_35hz.mat`, variable `Stack`: [line, trace, angle, sample].
+* `marmousi2_crop_mod4d.mat`, variable `Mod`: [line, trace, property, sample].
+* `marmousi2_crop_aux.mat`: generation metadata, not required by training.
+
+Archived synthetic tensor shape is [560, 1, 3, 1344]. Angles are 5/15/25 degrees; properties are Vp (m/s), Vs (m/s), density (g/cm³). Synthetic training pseudo-wells have zero-based indices 89,179,380,470; PW3 index 280 is held out. These are Marmousi2 indices, not field coordinates. Input hashes are recorded in `reference/data_manifest.json`. Large raw/processed inputs are not bundled.
+
+## Raw data preparation
+
+Obtain the elastic models from the Allied Geophysical Laboratories Marmousi2 distribution. Place `vp_marmousi-ii.segy`, `vs_marmousi-ii.segy`, `density_marmousi-ii.segy` (or corresponding `.gz` files) in a user-selected directory:
 
 ```bash
-conda create -n prestack_jcmpc python=3.10
-conda activate prestack_jcmpc
+python marmousi2_crop.py --raw-dir raw_models --output data/generated
 ```
 
-Install the required packages:
+The preserved synthetic crop is x=11300–16900 m, z=500–2050 m, with effective dx=10 m, dz=2.5 m, dt=1 ms. Generation uses a 129-sample L2-normalized 35-Hz Ricker and common percentile amplitude scaling. The archived inversion operator uses an 81-sample peak-normalized Ricker with saved operator parameters. These original conventions remain distinct and unchanged; exact operator closure is not claimed.
+
+## Training
+
+Run from the package directory. Quote paths containing spaces; choose new output directories:
 
 ```bash
-pip install numpy scipy matplotlib scikit-learn h5py
-pip install torch torchvision torchaudio
+python marmousi_test.py --data-dir "model data/data_crop" --output outputs/run01 --check-only
+python marmousi_test.py --data-dir "model data/data_crop" --output outputs/run01 --device cuda
 ```
 
-Please install the PyTorch version that matches your CUDA environment.
+CPU execution uses `--device cpu`. The main configuration preserves 60 epochs, seed42, batch128, window121/context11, time stride3, well weight1.5, parameter weights2/1.5/3, physics0.04 and prior0.04, including original training-only/spatial-guard settings. Effective arguments and versions are saved in the run directory. Training saves checkpoint/state/metadata; final figures use separate evaluation. Console output can be redirected to a log. Library/device differences can affect retraining reproducibility.
 
-## Usage
+## Frozen evaluation
 
-### 1. Data preparation
-
-If the processed .mat files are already available in model data/data_crop/, this step can be skipped.
-
-To prepare the cropped Marmousi2 data from the original SEG-Y files, run:
+Load only trusted checkpoints: the bundled checkpoint includes NumPy metadata and requires `weights_only=False`.
 
 ```bash
-python marmousi2_crop.py
+python prepare_reference_run.py --output outputs/reference_run
+python marmousi_test.py --evaluate --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/eval_smoke --expected-epoch 60 --smoke
+python marmousi_test.py --evaluate --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/eval_full --expected-epoch 60 --mc 80 --t-samples 16
 ```
 
-This script reads the original Marmousi2 SEG-Y files, crops the selected model region, converts the depth-domain elastic-parameter models into the required data format, and generates the auxiliary .mat files used in the subsequent prestack inversion.
+Outputs include `fullgrid_predictions.npz`, `section_metrics.json`, `evaluation_manifest.json`, joint samples and section/quantile/well-profile PNGs. Inherited figures retain original export settings; exported arrays support new publication plots. Reference full-section scores in `reference/paper_results.json` cover 560×1224 points (samples60–1283), including training traces: they are not held-out PW3 scores. R², MAE and RMSE measure parameter errors; correlation measures association. Bayesian sampling can introduce numerical variation.
 
-The generated data include the cropped depth-domain models of P-wave velocity, S-wave velocity, and density, as well as synthetic prestack seismic responses at different incidence angles. These outputs are saved in model data/data_crop/.
-
-Among these outputs, the cropped Marmousi2 elastic-parameter models and synthetic prestack seismic data are shown in figure/fig_1.png.
-<p align="center">
-  <img src="figure/fig_1.png" alt="Cropped Marmousi2 models and synthetic prestack seismic data" width="900">
-</p>
-
-### 2. Inversion method
-
-Run the prestack probabilistic inversion script:
+## Fixed-model noise robustness
 
 ```bash
-python marmousi_test.py
+python marmousi_noise_test.py --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/noise_smoke --device cpu --smoke
+python marmousi_noise_test.py --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/noise_full --device cuda
 ```
 
-This script performs model training, prestack multi-parameter probabilistic inversion, prediction-result visualization, validation, and residual analysis. The inversion target includes P-wave velocity, S-wave velocity, and density.
+The same clean-trained checkpoint and preprocessing remain fixed for every SNR. **Do not retrain at different SNRs.** Full evaluation uses all1224 valid PW3 positions, Clean/20/15/10 dB, seeds2068/2069/2070, four Bayesian draws and batch32. Noise and weight sampling use each realization's seed. The seed/noise direction is reused across SNR levels within each realization. Original patchwise Gaussian noise is scaled by raw angle-window RMS; lateral-difference features are rebuilt before applying frozen normalization. This is patchwise testing, not a single coherent noisy volume; realized SNR fluctuates.
 
-The main outputs include predicted elastic-parameter profiles, validation-well comparison results, residual maps, Q-Q plots, joint-distribution visualizations, and quantitative evaluation metrics such as correlation coefficient, RMSE, MAE, and ($R^2$).
+Outputs: `noise_metrics_all.csv`, `noise_metrics_summary.csv` (mean/sample standard deviation), per-case `curves.npz` (physical truth/prediction/indices), unchanged-state checks and `noise_robustness.png/.pdf` at300dpi. Smoke mode uses two PW3 positions per case and cannot establish paper accuracy. The declared protocol does not claim exact reproduction of every previously exported noise score.
 
-Among these outputs, the predicted elastic-parameter profiles are shown in figure/fig_3.png.
-<p align="center">
-  <img src="figure/fig_3.png" alt="Predicted elastic-parameter profiles" width="600">
-</p>
+## External coordinates and confidential field workflow
 
-### 3. Noise robustness test
+Synthetic operation needs no external coordinate mapping. The generic external Excel-well branch remains available. When used, supply all six `--wells_line_origin`, `--wells_trace_origin`, `--wells_line_scale`, `--wells_trace_scale`, `--wells_line_offset`, `--wells_trace_offset` explicitly through its configuration argument list or core CLI. Missing/non-finite values and zero scales produce a clear error. No field mapping defaults are distributed.
 
-Run the noise robustness test script:
+See `FIELD_WORKFLOW_OVERVIEW.md` for the general methodology. Confidential field data, specialized scripts and detailed configuration are not released. The overview is not executable field code or proof that every archived field artifact has independent upstream provenance.
 
-```bash
-python marmousi_noise_test.py
-```
+## Verification and limitations
 
-This script evaluates the robustness of the proposed method under different noise levels. Noisy prestack seismic data are generated by adding noise with specified signal-to-noise ratios, and the inversion performance is then compared with the clean-data case.
+See `CODE_AUDIT_REPORT.md` and `reference/revision_validation.json`. Status is `PASS_WITH_LIMITED_SCOPE`. Full training, full noise evaluation and clean-environment installation were not performed for this revision. CPU smoke checks do not establish full experimental reproduction. `field_workflow_included=false` refers to executable field processing; a descriptive overview is included separately.
 
-The script outputs prediction metrics under each noise level and saves the noise robustness summary data in .mat format. The summary data can then be used to plot the noise robustness curves shown in figure/fig_2.png.
-<p align="center">
-  <img src="figure/fig_2.png" alt="Noise robustness test results" width="900">
-</p>
+Original checkpoint bytes, archived results, scientific configuration, split and random seed are preserved. Original provenance hashes identify historical artifacts; current hashes identify the distributed revision. Public descriptions use main; technical A0 identifiers remain unchanged. Preserve existing repository copyright/license terms when integrating this package; no new license is assigned here.
 
-## Output Files
+## Repository data and archived figures
 
-The scripts generate prediction figures, residual figures, validation-well profiles, joint-distribution plots, training curves, and saved result files.
+This repository retains processed inputs in `model data/data_crop/`. The commands above use this existing directory; when generating new inputs in `data/generated`, change `--data-dir` accordingly. File paths containing spaces must be quoted.
 
-Typical outputs include:
-
-```text
-prediction profiles
-residual profiles
-validation-well profiles
-training curves
-noise robustness results
-npz result files
-json metric files
-```
-
-The generated figures can be used for manuscript visualization and result analysis.
-
-## Computer Code Availability
-
-Name of code/library: Prestack-Probabilistic-Inversion-JCMPC
-
-Developer: Bingbing Zhu
-
-Contact: [18921790664@163.com](mailto:18921790664@163.com)
-
-Hardware requirements: The test scripts were conducted on a workstation equipped with dual Intel Xeon Platinum 8173M CPUs, with 56 physical cores and 112 logical threads, and an NVIDIA GeForce RTX 3090 GPU with 24 GB VRAM.
-
-Software requirements: Python 3.10, PyTorch, CUDA 12.2, and NVIDIA GPU driver version 535.54.03.
-
-Program language: Python
-
-Program size: 370 KB
-
-Availability: The source code is available at https://github.com/abbabb12581-rgb/Prestack-Probabilistic-Inversion-JCMPC.git
-
-
-## Notes
-
-This repository is intended for academic research and reproducibility. Users may need to modify local file paths, data paths, and GPU settings according to their own computing environment.
-
-Large SEG-Y model files should be downloaded separately from the Allied Geophysical Laboratories website and placed in the `model data/` directory before running the data-preparation script.
-
-## Contact
-
-For questions or further information, please contact:
-
-```text
-Bingbing Zhu
-Email: 18921790664@163.com
-```
+`figure/fig0.png` preserves the original repository figure. `figure/fig1` through `fig9` are the supplied manuscript figures in available original formats. Other old figures have been removed from the current tree. See `reference/figure_manifest.json` for exact hashes. Reference illustrations are separate from new execution outputs.

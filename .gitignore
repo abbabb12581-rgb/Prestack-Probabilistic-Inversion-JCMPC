@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+outputs/
+data/*.mat
+data/*.segy
+data/*.segy.gz
+data/*.sgy
+.venv/
