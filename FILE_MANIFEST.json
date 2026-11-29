@@ -128,8 +128,8 @@
     "sha256": "f582d20fd5097574c59fdfcd7a03f0ca578c1840deead970a29347acbd97b987"
   },
   "README.md": {
-    "bytes": 10208,
-    "sha256": "87bcd1ea1fa295d889221e73e471931e0cb7475d016de15c82412d86238ac9ca"
+    "bytes": 10103,
+    "sha256": "5105686a99147abb3b221e7e582322e9ac43526decb9957cafd027eb64b3dc73"
   },
   "reference/archived_data_manifest.json": {
     "bytes": 2686,
@@ -198,5 +198,9 @@
   "tests/test_coordinate_mapping.py": {
     "bytes": 2374,
     "sha256": "0799ad8b84070200b81db041d871a38a059d8879e37ba9c22a41768ccdd2ac24"
+  },
+  "docs/REPRODUCIBILITY_NOTES.md": {
+    "bytes": 3778,
+    "sha256": "9abba89fa4e70f5ade7aaa28c27d4da3ce693b2d9f960fd599dc9c1b15b438a3"
   }
 }

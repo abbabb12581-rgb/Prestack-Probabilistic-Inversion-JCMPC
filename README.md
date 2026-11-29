@@ -1,110 +1,191 @@
-# Marmousi2 synthetic elastic inversion: main model
+# JCMPC: Prestack Probabilistic Inversion
 
-This independently runnable synthetic package includes Marmousi2 preparation, the main network, training, frozen evaluation and fixed-model noise testing. The main model combines spatial seismic features, a Bayesian prediction head, a multivariate Student-t predictive distribution with a Cholesky joint scale matrix, Aki–Richards modeling, low-frequency and lateral-continuity constraints. Scientific computations and the archived checkpoint are preserved.
+Research code accompanying **Joint-Covariance-Guided Prestack Probabilistic Inversion of Elastic Parameters with Physics Constraints**.
 
-## Environment and dependencies
+This repository provides the Marmousi2 synthetic-data workflow for joint inversion of P-wave velocity ($V_p$), S-wave velocity ($V_s$), and density ($\rho$). It includes processed synthetic data, the main model implementation, a pretrained checkpoint, evaluation scripts, and manuscript figures.
 
-Archived records report Python 3.10.11, PyTorch 2.0.1 with CUDA runtime 11.7, NumPy 1.26.4, SciPy 1.11.4 and pandas 2.2.3. Not all historical versions were recorded. Requirements give compatibility ranges, not a validated historical lockfile. Installation recipes below use Python 3.10 and have not been tested in a fresh environment:
+## Method
 
-```bash
-conda create -n prestack python=3.10
-conda activate prestack
-# Choose ONE build:
-pip install torch==2.0.1 --index-url https://download.pytorch.org/whl/cpu
-# OR, with a compatible NVIDIA driver:
-pip install torch==2.0.1 --index-url https://download.pytorch.org/whl/cu117
-pip install -r requirements.txt
-python check_environment.py
-# Optional corner plots and legacy YAML export:
-pip install -r requirements-optional.txt
+The framework combines spatial seismic features with Bayesian prediction and a multivariate Student-t conditional predictive distribution. A Cholesky parameterization represents the joint scale matrix of the elastic parameters. Training incorporates seismic-response consistency through an Aki–Richards forward operator, together with low-frequency and lateral-continuity constraints.
+
+The public implementation supports:
+
+- Preparation of three-angle synthetic seismic data from Marmousi2 elastic models.
+- Training with the supplied main configuration.
+- Frozen-checkpoint evaluation of elastic parameters and predictive distributions.
+- Noise robustness evaluation using a fixed clean-trained model.
+
+## Repository structure
+
+```text
+.
+├── marmousi2_crop.py            # Marmousi2 preparation and seismic generation
+├── marmousi_test.py             # Training and frozen evaluation
+├── marmousi_noise_test.py       # Fixed-model noise robustness evaluation
+├── prepare_reference_run.py     # Prepare the bundled checkpoint for evaluation
+├── check_environment.py         # Dependency and device information
+├── src/                        # Network, losses, forward modeling, and inference
+├── configs/                    # Training and noise-test configurations
+├── checkpoints/                # Pretrained model
+├── model data/data_crop/        # Processed Marmousi2 inputs
+├── figure/                     # Manuscript figures
+├── reference/                  # Reference metrics and reproducibility records
+├── tests/                      # Coordinate-mapping checks
+└── docs/                       # Additional implementation notes
 ```
 
-PyTorch wheels include their CUDA runtime; this is distinct from the system CUDA Toolkit. A compatible NVIDIA driver is needed for GPU execution. Installing the Toolkit alone does not provide CUDA-enabled PyTorch. PyTorch remains separately managed. Record the actual installation using `pip freeze`.
+## Installation
 
-`bayesian-torch` is required; public entries reject missing Bayesian support and do not permit deterministic replacement. NumPy, SciPy, Matplotlib, scikit-learn and tqdm support core execution. Existing pandas/openpyxl requirements are retained for Excel-related functionality. `corner` is used only for auxiliary corner plotting; PyYAML is used only by the legacy YAML-export helper. Neither is needed for the core synthetic workflow. The included SEG-Y reader requires no external SEG-Y library. Optional dependency versions were not comprehensively validated and are not invented here.
+Python 3.10 is the reference environment for the installation commands below. The recorded training environment used PyTorch 2.0.1 with CUDA runtime 11.7. A compatible NVIDIA GPU is recommended for training.
 
-## Files and input format
+```bash
+git clone https://github.com/abbabb12581-rgb/Prestack-Probabilistic-Inversion-JCMPC.git
+cd Prestack-Probabilistic-Inversion-JCMPC
 
-| Path | Purpose |
+conda create -n jcmpc python=3.10
+conda activate jcmpc
+```
+
+Install **one** PyTorch build:
+
+```bash
+# NVIDIA GPU
+pip install torch==2.0.1 --index-url https://download.pytorch.org/whl/cu117
+
+# Alternatively, CPU only
+pip install torch==2.0.1 --index-url https://download.pytorch.org/whl/cpu
+```
+
+Then install the project dependencies and inspect the environment:
+
+```bash
+pip install -r requirements.txt
+python check_environment.py
+```
+
+`bayesian-torch` is required for the main model. Optional corner plotting and YAML export dependencies can be installed with `pip install -r requirements-optional.txt`. PyTorch wheels provide their own CUDA runtime; a compatible NVIDIA driver is required, while the system CUDA Toolkit version is a separate setting.
+
+## Data
+
+### Processed inputs
+
+The processed Marmousi2 data are available in `model data/data_crop/`:
+
+| File | Contents |
 |---|---|
-| marmousi2_crop.py | Raw Marmousi2 preparation and angle-stack generation |
-| marmousi_test.py | Main configuration training or frozen evaluation |
-| marmousi_noise_test.py | Fixed-model noise evaluation; no training |
-| src/model.py | Main network, losses and scientific computations |
-| src/frozen.py | Strict checkpoint, operator and normalization restoration |
-| configs/ | Main training and frozen noise configurations |
-| checkpoints/ | Original trusted checkpoint |
-| reference/ | Archived references, provenance and verification |
-| prepare_reference_run.py | Create the required frozen-run directory structure |
+| `marmousi2_crop_stack4d_35hz.mat` | `Stack`: synthetic angle-stack seismic data |
+| `marmousi2_crop_mod4d.mat` | `Mod`: elastic-parameter reference model |
+| `marmousi2_crop_aux.mat` | Auxiliary models and generation metadata |
 
-Supply processed inputs in a user-selected directory:
+The seismic and elastic tensors have shape `[560, 1, 3, 1344]`, with axes `[line, trace, channel, sample]`. Seismic channels correspond to 5°, 15°, and 25°; elastic channels correspond to $V_p$ (m/s), $V_s$ (m/s), and $\rho$ (g/cm³). The temporal sampling interval is 1 ms.
 
-* `marmousi2_crop_stack4d_35hz.mat`, variable `Stack`: [line, trace, angle, sample].
-* `marmousi2_crop_mod4d.mat`, variable `Mod`: [line, trace, property, sample].
-* `marmousi2_crop_aux.mat`: generation metadata, not required by training.
+The synthetic experiment uses zero-based training pseudo-well indices 89, 179, 380, and 470, with PW3 at index 280 held out. These indices refer to the Marmousi2 section.
 
-Archived synthetic tensor shape is [560, 1, 3, 1344]. Angles are 5/15/25 degrees; properties are Vp (m/s), Vs (m/s), density (g/cm³). Synthetic training pseudo-wells have zero-based indices 89,179,380,470; PW3 index 280 is held out. These are Marmousi2 indices, not field coordinates. Input hashes are recorded in `reference/data_manifest.json`. Large raw/processed inputs are not bundled.
+### Preparation from raw Marmousi2 models
 
-## Raw data preparation
+The original SEG-Y models are not included. Obtain them from the Allied Geophysical Laboratories Marmousi2 distribution and place the following files, or their `.gz` versions, in a local directory:
 
-Obtain the elastic models from the Allied Geophysical Laboratories Marmousi2 distribution. Place `vp_marmousi-ii.segy`, `vs_marmousi-ii.segy`, `density_marmousi-ii.segy` (or corresponding `.gz` files) in a user-selected directory:
+```text
+vp_marmousi-ii.segy
+vs_marmousi-ii.segy
+density_marmousi-ii.segy
+```
+
+Generate processed inputs with:
 
 ```bash
 python marmousi2_crop.py --raw-dir raw_models --output data/generated
 ```
 
-The preserved synthetic crop is x=11300–16900 m, z=500–2050 m, with effective dx=10 m, dz=2.5 m, dt=1 ms. Generation uses a 129-sample L2-normalized 35-Hz Ricker and common percentile amplitude scaling. The archived inversion operator uses an 81-sample peak-normalized Ricker with saved operator parameters. These original conventions remain distinct and unchanged; exact operator closure is not claimed.
+The supplied crop spans x = 11300–16900 m and z = 500–2050 m, with effective spatial sampling of 10 m horizontally and 2.5 m vertically. When using newly generated inputs, replace `"model data/data_crop"` in the commands below with `data/generated`.
 
-## Training
+## Running the experiments
 
-Run from the package directory. Quote paths containing spaces; choose new output directories:
+Run all commands from the repository root. Quote paths containing spaces and use a new output directory for each run.
+
+### Training
+
+Check the configuration and input files before training:
 
 ```bash
-python marmousi_test.py --data-dir "model data/data_crop" --output outputs/run01 --check-only
-python marmousi_test.py --data-dir "model data/data_crop" --output outputs/run01 --device cuda
+python marmousi_test.py --data-dir "model data/data_crop" --output outputs/train --check-only
 ```
 
-CPU execution uses `--device cpu`. The main configuration preserves 60 epochs, seed42, batch128, window121/context11, time stride3, well weight1.5, parameter weights2/1.5/3, physics0.04 and prior0.04, including original training-only/spatial-guard settings. Effective arguments and versions are saved in the run directory. Training saves checkpoint/state/metadata; final figures use separate evaluation. Console output can be redirected to a log. Library/device differences can affect retraining reproducibility.
+Train the main model:
 
-## Frozen evaluation
+```bash
+python marmousi_test.py --data-dir "model data/data_crop" --output outputs/train --device cuda
+```
 
-Load only trusted checkpoints: the bundled checkpoint includes NumPy metadata and requires `weights_only=False`.
+Use `--device cpu` for CPU execution. The complete configuration is provided in [configs/train.json](configs/train.json); selected settings are summarized below.
+
+| Setting | Value |
+|---|---|
+| Epochs / random seed | 60 / 42 |
+| Batch size | 128 |
+| Temporal window / lateral context | 121 / 11 |
+| Temporal sampling stride | 3 |
+| Hidden dimension / attention heads / layers | 256 / 8 / 12 |
+| Learning rate | 2.5 × 10⁻⁴ |
+| Overall physics weight / prior weight | 0.04 / 0.04 |
+| Parameter weights: $V_p$, $V_s$, $\rho$ | 2.0, 1.5, 3.0 |
+
+Training records the effective arguments and software versions and saves checkpoints and training metadata. Evaluation and figure generation use the separate entry below.
+
+### Evaluation of the pretrained model
+
+Prepare the bundled checkpoint:
 
 ```bash
 python prepare_reference_run.py --output outputs/reference_run
-python marmousi_test.py --evaluate --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/eval_smoke --expected-epoch 60 --smoke
-python marmousi_test.py --evaluate --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/eval_full --expected-epoch 60 --mc 80 --t-samples 16
 ```
 
-Outputs include `fullgrid_predictions.npz`, `section_metrics.json`, `evaluation_manifest.json`, joint samples and section/quantile/well-profile PNGs. Inherited figures retain original export settings; exported arrays support new publication plots. Reference full-section scores in `reference/paper_results.json` cover 560×1224 points (samples60–1283), including training traces: they are not held-out PW3 scores. R², MAE and RMSE measure parameter errors; correlation measures association. Bayesian sampling can introduce numerical variation.
+Run full frozen-model evaluation:
 
-## Fixed-model noise robustness
+```bash
+python marmousi_test.py --evaluate --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/evaluation --expected-epoch 60 --mc 80 --t-samples 16
+```
+
+For a short execution check, add `--smoke` and choose a separate output directory. Smoke-test metrics should not be interpreted as full experimental results. Checkpoint loading restores the saved network, preprocessing statistics, and physical-operator settings. Load checkpoints only from trusted sources.
+
+### Noise robustness with a fixed model
+
+```bash
+python marmousi_noise_test.py --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/noise --device cuda
+```
+
+The same clean-trained checkpoint and normalization are used for the clean, 20 dB, 15 dB, and 10 dB conditions. **The network is not retrained at different SNRs.** The supplied protocol uses seeds 2068, 2069, and 2070, with four Bayesian draws per realization. Configuration details are in [configs/noise.json](configs/noise.json).
+
+For a CPU smoke test:
 
 ```bash
 python marmousi_noise_test.py --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/noise_smoke --device cpu --smoke
-python marmousi_noise_test.py --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/noise_full --device cuda
 ```
 
-The same clean-trained checkpoint and preprocessing remain fixed for every SNR. **Do not retrain at different SNRs.** Full evaluation uses all1224 valid PW3 positions, Clean/20/15/10 dB, seeds2068/2069/2070, four Bayesian draws and batch32. Noise and weight sampling use each realization's seed. The seed/noise direction is reused across SNR levels within each realization. Original patchwise Gaussian noise is scaled by raw angle-window RMS; lateral-difference features are rebuilt before applying frozen normalization. This is patchwise testing, not a single coherent noisy volume; realized SNR fluctuates.
+Noise is added to raw input patches, followed by rebuilding lateral-difference features and applying frozen normalization. Realized finite-sample SNR may differ slightly from the nominal value.
 
-Outputs: `noise_metrics_all.csv`, `noise_metrics_summary.csv` (mean/sample standard deviation), per-case `curves.npz` (physical truth/prediction/indices), unchanged-state checks and `noise_robustness.png/.pdf` at300dpi. Smoke mode uses two PW3 positions per case and cannot establish paper accuracy. The declared protocol does not claim exact reproduction of every previously exported noise score.
+## Outputs and evaluation
 
-## External coordinates and confidential field workflow
+| Workflow | Principal outputs |
+|---|---|
+| Training | Checkpoints, effective configuration, and training metadata |
+| Frozen evaluation | `fullgrid_predictions.npz`, `section_metrics.json`, predictive samples, and evaluation figures |
+| Noise evaluation | Per-realization prediction arrays, `noise_metrics_all.csv`, `noise_metrics_summary.csv`, and summary PNG/PDF figures |
 
-Synthetic operation needs no external coordinate mapping. The generic external Excel-well branch remains available. When used, supply all six `--wells_line_origin`, `--wells_trace_origin`, `--wells_line_scale`, `--wells_trace_scale`, `--wells_line_offset`, `--wells_trace_offset` explicitly through its configuration argument list or core CLI. Missing/non-finite values and zero scales produce a clear error. No field mapping defaults are distributed.
+Evaluation reports correlation, $R^2$, MAE, and RMSE where applicable. Elastic-parameter arrays and errors retain physical units. Full-section reference metrics cover 560 × 1224 positions, including training traces, and should be distinguished from held-out PW3 evaluation. Archived reference results are provided in [reference/paper_results.json](reference/paper_results.json).
 
-See `FIELD_WORKFLOW_OVERVIEW.md` for the general methodology. Confidential field data, specialized scripts and detailed configuration are not released. The overview is not executable field code or proof that every archived field artifact has independent upstream provenance.
+The [figure](figure/) directory contains the supplied manuscript figures. Their file identities are recorded in [reference/figure_manifest.json](reference/figure_manifest.json). These illustrations are separate from outputs generated by a new run.
 
-## Verification and limitations
+## Field-data availability
 
-See `CODE_AUDIT_REPORT.md` and `reference/revision_validation.json`. Status is `PASS_WITH_LIMITED_SCOPE`. Full training, full noise evaluation and clean-environment installation were not performed for this revision. CPU smoke checks do not establish full experimental reproduction. `field_workflow_included=false` refers to executable field processing; a descriptive overview is included separately.
+A general field-data processing workflow is described in [FIELD_WORKFLOW_OVERVIEW.md](FIELD_WORKFLOW_OVERVIEW.md). Field-specific seismic data, well logs, scripts, and detailed configurations are not publicly distributed because of project confidentiality requirements. The public executable workflow in this repository covers the Marmousi2 synthetic experiments.
 
-Original checkpoint bytes, archived results, scientific configuration, split and random seed are preserved. Original provenance hashes identify historical artifacts; current hashes identify the distributed revision. Public descriptions use main; technical A0 identifiers remain unchanged. Preserve existing repository copyright/license terms when integrating this package; no new license is assigned here.
+## Reproducibility notes
 
-## Repository data and archived figures
+The release has passed syntax, command-line, dependency-availability, configuration-reading, integrity, and CPU smoke checks. Release preparation did not include a new full training run, a complete noise experiment, or installation in a fresh environment. Numerical differences may arise across software versions, devices, and stochastic prediction draws.
 
-This repository retains processed inputs in `model data/data_crop/`. The commands above use this existing directory; when generating new inputs in `data/generated`, change `--data-dir` accordingly. File paths containing spaces must be quoted.
+Additional operator conventions, input hashes, and verification details are documented in [docs/REPRODUCIBILITY_NOTES.md](docs/REPRODUCIBILITY_NOTES.md) and [CODE_AUDIT_REPORT.md](CODE_AUDIT_REPORT.md).
 
-`figure/fig0.png` preserves the original repository figure. `figure/fig1` through `fig9` are the supplied manuscript figures in available original formats. Other old figures have been removed from the current tree. See `reference/figure_manifest.json` for exact hashes. Reference illustrations are separate from new execution outputs.
+## Citation
 
-The repository MAT files differ from the archived reference files only in the 128-byte MATLAB header; numerical payloads are byte-identical. Current file hashes are in `reference/data_manifest.json`; original file identities remain in `reference/archived_data_manifest.json`.
+If you use this implementation, please cite the accompanying paper, *Joint-Covariance-Guided Prestack Probabilistic Inversion of Elastic Parameters with Physics Constraints*, and acknowledge the original Marmousi2 model source. Bibliographic identifiers should follow the published article record.
