@@ -1,10 +1,27 @@
-# JCMPC: Prestack Probabilistic Inversion
+# Joint-Covariance-Guided Prestack Probabilistic Inversion of Elastic Parameters with Physics Constraints
 
-Research code accompanying **Joint-Covariance-Guided Prestack Probabilistic Inversion of Elastic Parameters with Physics Constraints**.
+**Bingbing Zhu, Peng Wang, Xiaoyang Wang, Qinghui Mao, and Ke Pan**
 
-This repository provides the Marmousi2 synthetic-data workflow for joint inversion of P-wave velocity ($V_p$), S-wave velocity ($V_s$), and density ($\rho$). It includes processed synthetic data, the main model implementation, a pretrained checkpoint, evaluation scripts, and manuscript figures.
+This repository contains the Python implementation and supporting synthetic data for the accompanying manuscript. The software performs joint probabilistic inversion of P-wave velocity ($V_p$), S-wave velocity ($V_s$), and density ($\rho$) from prestack seismic data. The public example is based on the Marmousi2 model and includes data preparation, training, pretrained-model evaluation, and fixed-model noise robustness testing.
 
-## Method
+## Computer Code Availability
+
+| Item | Description |
+|---|---|
+| Name of code | Prestack-Probabilistic-Inversion-JCMPC |
+| Code developer and repository maintainer | Bingbing Zhu |
+| Corresponding author | Peng Wang; wangpengga163@163.com |
+| Programming language | Python |
+| Software requirements | Python 3.10; PyTorch; bayesian-torch; scientific Python dependencies listed in requirements.txt |
+| Reference training environment | PyTorch 2.0.1 with CUDA runtime 11.7; complete available records are provided under reference/ |
+| Hardware used in the study | Dual Intel Xeon Platinum 8173M CPUs and an NVIDIA GeForce RTX 3090 GPU with 24 GB VRAM |
+| Execution requirements | A compatible NVIDIA GPU is recommended for full training; CPU execution is supported for limited inference checks |
+| Program size | Approximately 0.58 MiB of Python source; 16.58 MiB for the supplied checkpoint, excluding data and figures |
+| Source code | [Public GitHub repository](https://github.com/abbabb12581-rgb/Prestack-Probabilistic-Inversion-JCMPC) |
+| Example data | Processed Marmousi2 models and synthetic seismic data in model data/data_crop/ |
+| License | Not yet specified; see [Licensing](#licensing) |
+
+## 1. Software description
 
 The framework combines spatial seismic features with Bayesian prediction and a multivariate Student-t conditional predictive distribution. A Cholesky parameterization represents the joint scale matrix of the elastic parameters. Training incorporates seismic-response consistency through an Aki–Richards forward operator, together with low-frequency and lateral-continuity constraints.
 
@@ -15,7 +32,7 @@ The public implementation supports:
 - Frozen-checkpoint evaluation of elastic parameters and predictive distributions.
 - Noise robustness evaluation using a fixed clean-trained model.
 
-## Repository structure
+## 2. Repository contents
 
 ```text
 .
@@ -34,7 +51,7 @@ The public implementation supports:
 └── docs/                       # Additional implementation notes
 ```
 
-## Installation
+## 3. Installation and dependencies
 
 Python 3.10 is the reference environment for the installation commands below. The recorded training environment used PyTorch 2.0.1 with CUDA runtime 11.7. A compatible NVIDIA GPU is recommended for training.
 
@@ -65,9 +82,9 @@ python check_environment.py
 
 `bayesian-torch` is required for the main model. Optional corner plotting and YAML export dependencies can be installed with `pip install -r requirements-optional.txt`. PyTorch wheels provide their own CUDA runtime; a compatible NVIDIA driver is required, while the system CUDA Toolkit version is a separate setting.
 
-## Data
+## 4. Input data
 
-### Processed inputs
+### 4.1. Included synthetic dataset
 
 The processed Marmousi2 data are available in `model data/data_crop/`:
 
@@ -81,7 +98,7 @@ The seismic and elastic tensors have shape `[560, 1, 3, 1344]`, with axes `[line
 
 The synthetic experiment uses zero-based training pseudo-well indices 89, 179, 380, and 470, with PW3 at index 280 held out. These indices refer to the Marmousi2 section.
 
-### Preparation from raw Marmousi2 models
+### 4.2. Preparing inputs from raw Marmousi2 models
 
 The original SEG-Y models are not included. Obtain them from the Allied Geophysical Laboratories Marmousi2 distribution and place the following files, or their `.gz` versions, in a local directory:
 
@@ -99,11 +116,11 @@ python marmousi2_crop.py --raw-dir raw_models --output data/generated
 
 The supplied crop spans x = 11300–16900 m and z = 500–2050 m, with effective spatial sampling of 10 m horizontally and 2.5 m vertically. When using newly generated inputs, replace `"model data/data_crop"` in the commands below with `data/generated`.
 
-## Running the experiments
+## 5. Usage examples
 
 Run all commands from the repository root. Quote paths containing spaces and use a new output directory for each run.
 
-### Training
+### 5.1. Model training
 
 Check the configuration and input files before training:
 
@@ -132,7 +149,7 @@ Use `--device cpu` for CPU execution. The complete configuration is provided in 
 
 Training records the effective arguments and software versions and saves checkpoints and training metadata. Evaluation and figure generation use the separate entry below.
 
-### Evaluation of the pretrained model
+### 5.2. Pretrained-model evaluation
 
 Prepare the bundled checkpoint:
 
@@ -148,7 +165,7 @@ python marmousi_test.py --evaluate --run-dir outputs/reference_run --data-dir "m
 
 For a short execution check, add `--smoke` and choose a separate output directory. Smoke-test metrics should not be interpreted as full experimental results. Checkpoint loading restores the saved network, preprocessing statistics, and physical-operator settings. Load checkpoints only from trusted sources.
 
-### Noise robustness with a fixed model
+### 5.3. Fixed-model noise robustness
 
 ```bash
 python marmousi_noise_test.py --run-dir outputs/reference_run --data-dir "model data/data_crop" --output outputs/noise --device cuda
@@ -164,7 +181,7 @@ python marmousi_noise_test.py --run-dir outputs/reference_run --data-dir "model 
 
 Noise is added to raw input patches, followed by rebuilding lateral-difference features and applying frozen normalization. Realized finite-sample SNR may differ slightly from the nominal value.
 
-## Outputs and evaluation
+## 6. Output files and interpretation
 
 | Workflow | Principal outputs |
 |---|---|
@@ -176,16 +193,28 @@ Evaluation reports correlation, $R^2$, MAE, and RMSE where applicable. Elastic-p
 
 The [figure](figure/) directory contains the supplied manuscript figures. Their file identities are recorded in [reference/figure_manifest.json](reference/figure_manifest.json). These illustrations are separate from outputs generated by a new run.
 
-## Field-data availability
+## 7. Field-data availability
 
 A general field-data processing workflow is described in [FIELD_WORKFLOW_OVERVIEW.md](FIELD_WORKFLOW_OVERVIEW.md). Field-specific seismic data, well logs, scripts, and detailed configurations are not publicly distributed because of project confidentiality requirements. The public executable workflow in this repository covers the Marmousi2 synthetic experiments.
 
-## Reproducibility notes
+## 8. Reproducibility and limitations
 
 The release has passed syntax, command-line, dependency-availability, configuration-reading, integrity, and CPU smoke checks. Release preparation did not include a new full training run, a complete noise experiment, or installation in a fresh environment. Numerical differences may arise across software versions, devices, and stochastic prediction draws.
 
 Additional operator conventions, input hashes, and verification details are documented in [docs/REPRODUCIBILITY_NOTES.md](docs/REPRODUCIBILITY_NOTES.md) and [CODE_AUDIT_REPORT.md](CODE_AUDIT_REPORT.md).
 
-## Citation
+## 9. Citation and acknowledgements
 
-If you use this implementation, please cite the accompanying paper, *Joint-Covariance-Guided Prestack Probabilistic Inversion of Elastic Parameters with Physics Constraints*, and acknowledge the original Marmousi2 model source. Bibliographic identifiers should follow the published article record.
+When using this software, please cite the accompanying manuscript:
+
+> Zhu, B., Wang, P., Wang, X., Mao, Q., and Pan, K. *Joint-Covariance-Guided Prestack Probabilistic Inversion of Elastic Parameters with Physics Constraints*.
+
+Please use the final bibliographic details when the article becomes available. The Marmousi2 model is credited to its original developers and the Allied Geophysical Laboratories distribution. Third-party software retains its respective attribution and license terms.
+
+## 10. Contact
+
+For implementation questions and reproducibility issues, please use the repository [issue tracker](https://github.com/abbabb12581-rgb/Prestack-Probabilistic-Inversion-JCMPC/issues). Scientific correspondence may be addressed to Peng Wang at the email listed above. When reporting an issue, include the command, configuration, software versions, device, and relevant error messages.
+
+## Licensing
+
+A software license has not yet been specified for this repository. Please contact the maintainer regarding reuse terms. Marmousi2 data and third-party dependencies remain subject to their original distribution terms.
